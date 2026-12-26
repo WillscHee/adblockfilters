@@ -43,7 +43,7 @@ class ADBlock(object):
         if updater.failedSources:
             with open(failedFile, 'w') as f:
                 for name in updater.failedSources:
-                    f.write("%s\\n" % name)
+                    f.write("%s\n" % name)
         if not update:
             return
 

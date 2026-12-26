@@ -210,7 +210,7 @@ class Filter(object):
 
         with open(fileName, 'a') as f:
             for domain in domainList:
-                f.write("%s\\n"%(domain))
+                f.write("%s\n"%(domain))
         
         logger.info("domain backup: %d"%(len(domainList)))
 
