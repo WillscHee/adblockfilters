@@ -5,7 +5,7 @@ from typing import List,Dict,Set,Tuple
 from loguru import logger
 from tld import get_tld
 
-from app import APPBase, AdGuard, AdGuardHome, DNSMasq, Hosts, InviZible, Loon, Mihomo, MosDNS, QuantumultX, Shadowrocket, ShadowrocketModule, SingBox, SmartDNS, Surge, V2ray
+from app import APPBase, AdGuard, AdGuardHome, Mihomo, MosDNS
 from readme import Rule
 from resolver import Resolver
 
@@ -13,7 +13,7 @@ class Filter(object):
     def __init__(self, ruleList:List[Rule], path:str, outPath:str=None, sourcePath:str=None):
         self.ruleList = ruleList
         self.path = path              # 读取目录：black/china/white（.cache/domain）
-        self.outPath = outPath if outPath else path   # 输出目录：生成产物（.cache/out）
+        self.outPath = outPath if outPath else path   # 输出目录：生成产物（txt/）
         self.sourcePath = sourcePath if sourcePath else path   # 上游源目录：resolver 读取（.cache/source）
     
     # 获取拦截规则
@@ -210,7 +210,7 @@ class Filter(object):
 
         with open(fileName, 'a') as f:
             for domain in domainList:
-                f.write("%s\n"%(domain))
+                f.write("%s\\n"%(domain))
         
         logger.info("domain backup: %d"%(len(domainList)))
 
@@ -229,23 +229,12 @@ class Filter(object):
         unblockList, unblockSet_unblock = self.__domainSort(unblockDict, blackSet, whiteDict)
         filterList_var, filterList, domainSet_filter = self.__filterSort(filterDict, set(blockList), set(unblockList), blackSet, whiteSet)
 
-        # 生成合并规则 AdGuard, AdGuardHome, DNSMasq, InviZible, SmartDNS等
+        # 生成合并规则：仅保留 AdGuard / AdGuardHome / Mihomo / MosDNS
         generaterList:List[APPBase] = [
-            AdGuard           (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockfilters.txt",           sourceRule),
-            AdGuardHome       (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockdns.txt",               sourceRule),
-            DNSMasq           (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockdnsmasq.txt",           sourceRule),
-            Hosts             (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockhosts.txt",             sourceRule),
-            InviZible         (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockdomain.txt",            sourceRule),
-            Loon              (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockloon.list",             sourceRule),
-            Mihomo            (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockmihomo.yaml",           sourceRule),
-            MosDNS            (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockmosdns.txt",            sourceRule),
-            QuantumultX       (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockqx.conf",               sourceRule),
-            Shadowrocket      (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockclash.list",            sourceRule),
-            ShadowrocketModule(blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockshadowrocket.sgmodule", sourceRule),
-            SingBox           (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblocksingbox.json",          sourceRule),
-            SmartDNS          (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblocksmartdns.conf",         sourceRule),
-            Surge             (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblocksurge.list",            sourceRule),
-            V2ray             (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockv2ray.txt",             sourceRule),
+            AdGuard     (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockfilters.txt", sourceRule),
+            AdGuardHome (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockdns.txt",     sourceRule),
+            Mihomo      (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockmihomo.yaml", sourceRule),
+            MosDNS      (blockList, unblockList, filterDict, filterList, filterList_var, ChinaSet, self.outPath + "/adblockmosdns.txt",  sourceRule),
         ]
         for g in generaterList:
             g.generateAll()
