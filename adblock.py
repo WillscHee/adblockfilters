@@ -12,7 +12,7 @@ class ADBlock(object):
         self.pwd = os.getcwd()
         self.cacheDir = os.path.join(self.pwd, '.cache')
         self.sourceDir = os.path.join(self.cacheDir, 'source')   # 上游规则源下载目录
-        self.outDir    = os.path.join(self.cacheDir, 'out')       # 生成产物目录
+        self.outDir    = os.path.join(self.pwd, 'txt')            # 生成产物目录（新建 txt/，与 .cache 缓存分离）
         self.domainDir = os.path.join(self.cacheDir, 'domain')    # black/china/white/myblock/domain.txt
 
     def refresh(self):
@@ -39,15 +39,15 @@ class ADBlock(object):
         updater = Updater(ruleList)
         update, ruleList = updater.update(self.sourceDir)
         # 下载失败的源记到 .cache/failed_sources.txt，供 summary 展示；
-        # 放 .cache 根目录而不是 out：无更新时 out 是空目录，写进去会骗过 updated 门控
+        # 放 .cache 根目录而不是 txt：无更新时 txt 是空目录，写进去会骗过 updated 门控
         if updater.failedSources:
             with open(failedFile, 'w') as f:
                 for name in updater.failedSources:
-                    f.write("%s\n" % name)
+                    f.write("%s\\n" % name)
         if not update:
             return
 
-        # 生成新规则（读 .cache/domain，输出 .cache/out）
+        # 生成新规则（读 .cache/domain，输出 txt/）
         filter = Filter(ruleList, self.domainDir, self.outDir, self.sourceDir)
         filter.generate(readme.getRulesNames())
 

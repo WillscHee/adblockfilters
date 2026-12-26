@@ -12,3 +12,4 @@ domain.db
 rules/*
 !rules/white.txt
 !rules/myblock.txt
+txt/
